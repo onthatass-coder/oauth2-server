@@ -59,4 +59,8 @@ interface AuthorizationRequestInterface
     public function getScopes(): array;
 
     public function getGrantTypeId(): string;
+
+    public function getNonce(): ?string;
+
+    public function setNonce(?string $nonce): void;
 }

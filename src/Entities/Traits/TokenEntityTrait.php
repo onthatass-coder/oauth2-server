@@ -32,6 +32,11 @@ trait TokenEntityTrait
      */
     protected string|null $userIdentifier = null;
 
+    /**
+     * @var non-empty-string|null
+     */
+    protected ?string $nonce = null;
+
     protected ClientEntityInterface $client;
 
     /**
@@ -102,5 +107,21 @@ trait TokenEntityTrait
     public function setClient(ClientEntityInterface $client): void
     {
         $this->client = $client;
+    }
+
+    /**
+     * @return non-empty-string|null
+     */
+    public function getNonce(): ?string
+    {
+        return $this->nonce;
+    }
+
+    /**
+     * @param non-empty-string|null $nonce
+     */
+    public function setNonce(?string $nonce): void
+    {
+        $this->nonce = $nonce;
     }
 }

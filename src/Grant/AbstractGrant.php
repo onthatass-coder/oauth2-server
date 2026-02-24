@@ -410,6 +410,7 @@ abstract class AbstractGrant implements GrantTypeInterface
      * Issue an access token.
      *
      * @param ScopeEntityInterface[] $scopes
+     * @param non-empty-string|null $nonce
      *
      * @throws OAuthServerException
      * @throws UniqueTokenIdentifierConstraintViolationException
@@ -418,13 +419,15 @@ abstract class AbstractGrant implements GrantTypeInterface
         DateInterval $accessTokenTTL,
         ClientEntityInterface $client,
         string|null $userIdentifier,
-        array $scopes = []
+        array $scopes = [],
+        ?string $nonce = null,
     ): AccessTokenEntityInterface {
         $maxGenerationAttempts = self::MAX_RANDOM_TOKEN_GENERATION_ATTEMPTS;
 
         $accessToken = $this->accessTokenRepository->getNewToken($client, $scopes, $userIdentifier);
         $accessToken->setExpiryDateTime((new DateTimeImmutable())->add($accessTokenTTL));
         $accessToken->setPrivateKey($this->privateKey);
+        $accessToken->setNonce($nonce);
 
         while ($maxGenerationAttempts-- > 0) {
             $accessToken->setIdentifier($this->generateUniqueIdentifier());

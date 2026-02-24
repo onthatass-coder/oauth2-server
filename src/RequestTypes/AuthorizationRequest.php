@@ -65,6 +65,8 @@ class AuthorizationRequest implements AuthorizationRequestInterface
      */
     protected string $codeChallengeMethod;
 
+    protected ?string $nonce = null;
+
     public function getGrantTypeId(): string
     {
         return $this->grantTypeId;
@@ -159,5 +161,15 @@ class AuthorizationRequest implements AuthorizationRequestInterface
     public function setCodeChallengeMethod(string $codeChallengeMethod): void
     {
         $this->codeChallengeMethod = $codeChallengeMethod;
+    }
+
+    public function getNonce(): ?string
+    {
+        return $this->nonce;
+    }
+
+    public function setNonce(?string $nonce): void
+    {
+        $this->nonce = $nonce;
     }
 }

@@ -64,15 +64,20 @@ trait AccessTokenTrait
     {
         $this->initJwtConfiguration();
 
-        return $this->jwtConfiguration->builder()
+        $builder = $this->jwtConfiguration->builder()
             ->permittedFor($this->getClient()->getIdentifier())
             ->identifiedBy($this->getIdentifier())
             ->issuedAt(new DateTimeImmutable())
             ->canOnlyBeUsedAfter(new DateTimeImmutable())
             ->expiresAt($this->getExpiryDateTime())
             ->relatedTo($this->getSubjectIdentifier())
-            ->withClaim('scopes', $this->getScopes())
-            ->getToken($this->jwtConfiguration->signer(), $this->jwtConfiguration->signingKey());
+            ->withClaim('scopes', $this->getScopes());
+
+        if ($this->getNonce() !== null) {
+            $builder->withClaim('nonce', $this->getNonce());
+        }
+
+            return $builder->getToken($this->jwtConfiguration->signer(), $this->jwtConfiguration->signingKey());
     }
 
     /**
@@ -101,6 +106,11 @@ trait AccessTokenTrait
      * @return non-empty-string
      */
     abstract public function getIdentifier(): string;
+
+    /**
+     * @return non-empty-string|null
+     */
+    abstract public function getNonce(): ?string;
 
     /**
      * @return non-empty-string
