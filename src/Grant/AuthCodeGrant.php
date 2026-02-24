@@ -137,8 +137,12 @@ class AuthCodeGrant extends AbstractAuthorizeGrant
             $this->validateCodeChallenge($authCodePayload, $codeVerifier);
         }
 
+        if (isset($authCodePayload->nonce)) {
+            $nonce = $authCodePayload->nonce;
+        }
+
         // Issue and persist new access token
-        $accessToken = $this->issueAccessToken($accessTokenTTL, $client, $authCodePayload->user_id, $scopes);
+        $accessToken = $this->issueAccessToken($accessTokenTTL, $client, $authCodePayload->user_id, nonce: $nonce ?? null);
         $this->getEmitter()->emit(new RequestAccessTokenEvent(RequestEvent::ACCESS_TOKEN_ISSUED, $request, $accessToken));
         $responseType->setAccessToken($accessToken);
 
@@ -281,6 +285,7 @@ class AuthCodeGrant extends AbstractAuthorizeGrant
         }
 
         $stateParameter = $this->getQueryStringParameter('state', $request);
+        $nonceParameter = $this->getQueryStringParameter('nonce', $request);
 
         $scopes = $this->validateScopes(
             $this->getQueryStringParameter('scope', $request, $this->defaultScope),
@@ -297,6 +302,10 @@ class AuthCodeGrant extends AbstractAuthorizeGrant
 
         if ($stateParameter !== null) {
             $authorizationRequest->setState($stateParameter);
+        }
+
+        if ($nonceParameter !== null) {
+            $authorizationRequest->setNonce($nonceParameter);
         }
 
         $authorizationRequest->setScopes($scopes);
@@ -375,6 +384,10 @@ class AuthCodeGrant extends AbstractAuthorizeGrant
                 'code_challenge'        => $authorizationRequest->getCodeChallenge(),
                 'code_challenge_method' => $authorizationRequest->getCodeChallengeMethod(),
             ];
+
+            if ($authorizationRequest->getNonce() !== null) {
+                $payload['nonce'] = $authorizationRequest->getNonce();
+            }
 
             $jsonPayload = json_encode($payload);
 

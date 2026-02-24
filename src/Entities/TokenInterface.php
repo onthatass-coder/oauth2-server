@@ -75,4 +75,14 @@ interface TokenInterface
      * @return ScopeEntityInterface[]
      */
     public function getScopes(): array;
+
+    /**
+     * @return non-empty-string|null
+     */
+    public function getNonce(): ?string;
+
+    /**
+     * @param non-empty-string|null $nonce
+     */
+    public function setNonce(?string $nonce): void;
 }
